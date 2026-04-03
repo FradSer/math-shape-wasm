@@ -1,0 +1,10 @@
+{
+  "name": "math-shape-wasm",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "wasm-pack build --target web --out-dir www/pkg",
+    "build:dev": "wasm-pack build --target web --out-dir www/pkg --dev",
+    "dev": "pnpm run build && npx serve www"
+  },
+  "devDependencies": {}
+}
