@@ -1,9 +1,12 @@
 import init, {
   compute_detail_scale,
   compute_rotation,
-  build_path_points,
+  build_path_string,
   compute_particles,
 } from "./pkg/math_shape_wasm.js";
+
+const GALLERY_STEPS = 200;
+const VIEWER_STEPS = 480;
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const gallery = document.querySelector("#gallery");
@@ -1477,13 +1480,8 @@ function getRotation(time, config, phaseOffset) {
   return compute_rotation(time, phaseOffset, config.rotationDurationMs, config.rotate);
 }
 
-function buildPath(config, detailScale, steps = 480) {
-  const pts = build_path_points(config.curveId, config.paramsFromConfig(config), detailScale, steps);
-  const parts = [];
-  for (let i = 0; i <= steps; i++) {
-    parts.push(`${i === 0 ? "M" : "L"} ${pts[i * 2].toFixed(2)} ${pts[i * 2 + 1].toFixed(2)}`);
-  }
-  return parts.join(" ");
+function buildPath(config, detailScale, steps = VIEWER_STEPS) {
+  return build_path_string(config.curveId, config.paramsFromConfig(config), detailScale, steps);
 }
 
 function applyLanguage() {
@@ -1595,7 +1593,7 @@ function renderInstance(instance, now) {
   const params = config.paramsFromConfig(config);
 
   group.setAttribute("transform", `rotate(${rotation} 50 50)`);
-  path.setAttribute("d", buildPath(config, detailScale));
+  path.setAttribute("d", buildPath(config, detailScale, GALLERY_STEPS));
 
   const pd = compute_particles(
     config.curveId,
@@ -1606,13 +1604,14 @@ function renderInstance(instance, now) {
     config.trailSpan
   );
 
-  particles.forEach((node, index) => {
-    const base = index * 4;
+  for (let i = 0, len = particles.length; i < len; i++) {
+    const base = i * 4;
+    const node = particles[i];
     node.setAttribute("cx", pd[base].toFixed(2));
     node.setAttribute("cy", pd[base + 1].toFixed(2));
     node.setAttribute("r", pd[base + 2].toFixed(2));
     node.setAttribute("opacity", pd[base + 3].toFixed(3));
-  });
+  }
 }
 
 function renderViewer(now) {
@@ -1640,22 +1639,25 @@ function renderViewer(now) {
     config.trailSpan
   );
 
-  viewerParticles.forEach((node, index) => {
-    if (index >= config.particleCount) {
+  const count = config.particleCount;
+  for (let i = 0, len = viewerParticles.length; i < len; i++) {
+    const node = viewerParticles[i];
+    if (i >= count) {
       node.setAttribute("opacity", "0");
-      return;
+      continue;
     }
-
-    const base = index * 4;
+    const base = i * 4;
     node.setAttribute("cx", pd[base].toFixed(2));
     node.setAttribute("cy", pd[base + 1].toFixed(2));
     node.setAttribute("r", (pd[base + 2] * 1.35).toFixed(2));
     node.setAttribute("opacity", Math.min(1, pd[base + 3] + 0.04).toFixed(3));
-  });
+  }
 }
 
+const visibleInstances = new Set();
+
 function tick(now) {
-  instances.forEach((instance) => renderInstance(instance, now));
+  visibleInstances.forEach((instance) => renderInstance(instance, now));
   renderViewer(now);
   window.requestAnimationFrame(tick);
 }
@@ -1782,7 +1784,22 @@ async function main() {
     }
   });
 
-  instances.forEach((instance) => renderInstance(instance, performance.now()));
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const instance = entry.target._instance;
+      if (entry.isIntersecting) {
+        visibleInstances.add(instance);
+      } else {
+        visibleInstances.delete(instance);
+      }
+    }
+  }, { rootMargin: "100px" });
+
+  instances.forEach((instance) => {
+    instance.article._instance = instance;
+    observer.observe(instance.article);
+  });
+
   applyLanguage();
   window.requestAnimationFrame(tick);
 }
