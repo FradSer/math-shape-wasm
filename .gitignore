@@ -1,3 +1,8 @@
-/www/pkg/
 /target/
+/pkg/
+/www/pkg/
 node_modules/
+.wrangler/
+.react-router/
+build/
+worker-configuration.d.ts
