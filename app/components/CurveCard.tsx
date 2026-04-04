@@ -2,16 +2,8 @@ import { useEffect, useRef } from "react";
 import type { CurveConfig } from "~/data/curves";
 import type { Language } from "~/data/i18n";
 import { UI_TEXT } from "~/data/i18n";
-
-export interface CardInstance {
-  config: CurveConfig;
-  group: SVGGElement;
-  path: SVGPathElement;
-  particles: SVGCircleElement[];
-  startTime: number;
-  phaseOffset: number;
-  visible: boolean;
-}
+import { createCardInstance } from "~/lib/curve-animation";
+import type { CardInstance } from "~/lib/curve-animation";
 
 interface CurveCardProps {
   curve: CurveConfig;
@@ -36,15 +28,14 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
   ].join(" ");
 
   useEffect(() => {
-    const instance: CardInstance = {
+    const instance = createCardInstance({
       config: curve,
       group: groupRef.current!,
       path: pathRef.current!,
       particles: particleRefs.current,
       startTime: performance.now(),
       phaseOffset: Math.random(),
-      visible: false,
-    };
+    });
     cardRefs.current!.set(curve.curveId, instance);
 
     const observer = new IntersectionObserver(

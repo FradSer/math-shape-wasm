@@ -1,69 +1,18 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { curves } from "~/data/curves";
-import type { CurveConfig } from "~/data/curves";
 import type { Language } from "~/data/i18n";
 import { UI_TEXT } from "~/data/i18n";
 import { CurveCard } from "~/components/CurveCard";
-import type { CardInstance } from "~/components/CurveCard";
 import { ViewerModal } from "~/components/ViewerModal";
-import type { ViewerInstance } from "~/components/ViewerModal";
-
-const GALLERY_STEPS = 200;
-const VIEWER_STEPS = 480;
-
-interface WasmModule {
-  default: () => Promise<unknown>;
-  compute_detail_scale: (time: number, phaseOffset: number, pulseDurationMs: number) => number;
-  compute_rotation: (time: number, phaseOffset: number, rotationDurationMs: number, rotate: boolean) => number;
-  build_path_string: (curveId: number, params: Float64Array, detailScale: number, steps: number) => string;
-  compute_particles: (curveId: number, params: Float64Array, progress: number, detailScale: number, particleCount: number, trailSpan: number) => Float64Array;
-}
-
-function renderCardInstance(inst: CardInstance, now: number, wasm: WasmModule) {
-  const time = now - inst.startTime;
-  const { config, group, path, particles, phaseOffset } = inst;
-  const progress = ((time + phaseOffset * config.durationMs) % config.durationMs) / config.durationMs;
-  const detailScale = wasm.compute_detail_scale(time, phaseOffset, config.pulseDurationMs);
-  const rotation = wasm.compute_rotation(time, phaseOffset, config.rotationDurationMs, config.rotate);
-  const params = config.paramsFromConfig(config);
-
-  group.setAttribute("transform", `rotate(${rotation} 50 50)`);
-  path.setAttribute("d", wasm.build_path_string(config.curveId, params, detailScale, GALLERY_STEPS));
-
-  const pd = wasm.compute_particles(config.curveId, params, progress, detailScale, config.particleCount, config.trailSpan);
-  for (let i = 0, len = particles.length; i < len; i++) {
-    const base = i * 4;
-    particles[i].setAttribute("cx", pd[base].toFixed(2));
-    particles[i].setAttribute("cy", pd[base + 1].toFixed(2));
-    particles[i].setAttribute("r", pd[base + 2].toFixed(2));
-    particles[i].setAttribute("opacity", pd[base + 3].toFixed(3));
-  }
-}
-
-function renderViewerInstance(inst: ViewerInstance, now: number, wasm: WasmModule) {
-  const time = now - inst.startTime;
-  const { config, group, path, particles, phaseOffset } = inst;
-  const progress = ((time + phaseOffset * config.durationMs) % config.durationMs) / config.durationMs;
-  const detailScale = wasm.compute_detail_scale(time, phaseOffset, config.pulseDurationMs);
-  const rotation = wasm.compute_rotation(time, phaseOffset, config.rotationDurationMs, config.rotate);
-
-  group.setAttribute("transform", `rotate(${rotation} 50 50)`);
-  path.setAttribute("d", wasm.build_path_string(config.curveId, config.paramsFromConfig(config), detailScale, VIEWER_STEPS));
-
-  const pd = wasm.compute_particles(config.curveId, config.paramsFromConfig(config), progress, detailScale, config.particleCount, config.trailSpan);
-  const count = config.particleCount;
-  for (let i = 0, len = particles.length; i < len; i++) {
-    if (i >= count) {
-      particles[i].setAttribute("opacity", "0");
-      continue;
-    }
-    const base = i * 4;
-    particles[i].setAttribute("cx", pd[base].toFixed(2));
-    particles[i].setAttribute("cy", pd[base + 1].toFixed(2));
-    particles[i].setAttribute("r", (pd[base + 2] * 1.35).toFixed(2));
-    particles[i].setAttribute("opacity", Math.min(1, pd[base + 3] + 0.04).toFixed(3));
-  }
-}
+import {
+  renderCardFrame,
+  renderViewerFrame,
+} from "~/lib/curve-animation";
+import type {
+  CardInstance,
+  ViewerInstance,
+  WasmModule,
+} from "~/lib/curve-animation";
 
 export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
@@ -112,10 +61,10 @@ export default function HomePage() {
 
     function tick(now: number) {
       cardRefs.current.forEach((inst) => {
-        if (inst.visible) renderCardInstance(inst, now, wasm);
+        if (inst.visible) renderCardFrame(inst, now, wasm);
       });
       if (viewerInstanceRef.current) {
-        renderViewerInstance(viewerInstanceRef.current, now, wasm);
+        renderViewerFrame(viewerInstanceRef.current, now, wasm);
       }
       frame = requestAnimationFrame(tick);
     }

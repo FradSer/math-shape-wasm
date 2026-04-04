@@ -2,15 +2,11 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import type { CurveConfig } from "~/data/curves";
 import type { Language } from "~/data/i18n";
 import { UI_TEXT, CONTROL_DEFS } from "~/data/i18n";
-
-export interface ViewerInstance {
-  config: CurveConfig;
-  group: SVGGElement;
-  path: SVGPathElement;
-  particles: SVGCircleElement[];
-  startTime: number;
-  phaseOffset: number;
-}
+import {
+  createViewerInstance,
+  syncViewerInstanceConfig,
+} from "~/lib/curve-animation";
+import type { ViewerInstance } from "~/lib/curve-animation";
 
 interface ViewerModalProps {
   curve: CurveConfig;
@@ -89,21 +85,21 @@ export function ViewerModal({
   // Register viewer instance for animation loop
   useEffect(() => {
     if (!groupRef.current || !pathRef.current) return;
-    viewerInstanceRef.current = {
+    viewerInstanceRef.current = createViewerInstance({
       config: viewerConfig,
       group: groupRef.current,
       path: pathRef.current,
       particles: particleRefs.current,
       startTime,
       phaseOffset,
-    };
+    });
     return () => { viewerInstanceRef.current = null; };
   }, []);
 
   // Keep instance config in sync
   useEffect(() => {
     if (viewerInstanceRef.current) {
-      viewerInstanceRef.current.config = viewerConfig;
+      syncViewerInstanceConfig(viewerInstanceRef.current, viewerConfig);
     }
   }, [viewerConfig]);
 
