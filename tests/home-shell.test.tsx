@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import HomePage from "~/routes/home";
 
 describe("home page shell", () => {
-  it("renders the upgraded hero and gallery typography classes", () => {
+  it("renders a quieter hero and restrained gallery layout", () => {
     const html = renderToStaticMarkup(<HomePage />);
 
-    expect(html).toMatch(/text-balance[^"]*text-4xl[^"]*tracking-tight[^"]*sm:text-6xl/);
-    expect(html).toMatch(/text-pretty[^"]*leading-7/);
+    expect(html).toMatch(/text-balance[^"]*text-3xl[^"]*font-medium[^"]*sm:text-5xl/);
+    expect(html).toContain("rounded-[1.1rem] border border-line/75 bg-panel");
     expect(html).toContain("xl:grid-cols-3");
   });
 });
