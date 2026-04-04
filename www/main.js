@@ -998,20 +998,22 @@ const curves = [
     descriptionEn: "A circle rolling outside another traces looping petals that reach outward, unlike the inward-coiling hypotrochoid.",
     descriptionZh: "一个圆在另一个圆外部滚动，画出向外伸展的回环花瓣，与内旋轮线的向内卷曲形成对比。",
     epiR: 5,
-    epir: 1.5,
+    epir: 2,
     epid: 3,
-    epiScale: 2.5,
+    epiScale: 2.0,
     epiPulse: 0.4,
     controls: [
-      { key: "epiR", labelEn: "R", labelZh: "R", min: 2, max: 10, step: 0.1 },
-      { key: "epir", labelEn: "r", labelZh: "r", min: 0.5, max: 4, step: 0.1 },
+      { key: "epiR", labelEn: "R", labelZh: "R", min: 2, max: 10, step: 1 },
+      { key: "epir", labelEn: "r", labelZh: "r", min: 1, max: 4, step: 1 },
       { key: "epid", labelEn: "d", labelZh: "d", min: 1, max: 6, step: 0.1 },
       { key: "epiScale", labelEn: "Scale", labelZh: "缩放", min: 1, max: 4, step: 0.05 },
       { key: "epiPulse", labelEn: "Pulse", labelZh: "呼吸量", min: 0, max: 1.5, step: 0.05 },
     ],
     formula(config) {
+      const loops = epitrochoidLoops(config.epiR, config.epir);
       return [
-        `R = ${config.epiR.toFixed(1)}, r = ${config.epir.toFixed(1)}, d = ${config.epid.toFixed(1)} + ${config.epiPulse.toFixed(2)}s`,
+        `R = ${config.epiR.toFixed(0)}, r = ${config.epir.toFixed(0)}, d = ${config.epid.toFixed(1)} + ${config.epiPulse.toFixed(2)}s`,
+        `t ∈ [0, 2π · ${loops}]`,
         `x(t) = 50 + ((R+r) cos t - d cos((R+r)t/r)) · ${config.epiScale.toFixed(2)}`,
         `y(t) = 50 + ((R+r) sin t - d sin((R+r)t/r)) · ${config.epiScale.toFixed(2)}`,
       ].join("\n");
@@ -1024,7 +1026,8 @@ const curves = [
     pulseDurationMs: 5200,
     strokeWidth: 4.5,
     point(progress, detailScale, config) {
-      const t = progress * Math.PI * 2;
+      const loops = epitrochoidLoops(config.epiR, config.epir);
+      const t = progress * Math.PI * 2 * loops;
       const d = config.epid + detailScale * config.epiPulse;
       const sum = config.epiR + config.epir;
       const ratio = sum / config.epir;
@@ -1212,9 +1215,10 @@ const curves = [
     ],
     formula(config) {
       return [
-        `a = ${config.superA.toFixed(1)} + ${config.superPulse.toFixed(2)}s`,
-        `x(t) = 50 + |cos t|^(2/${config.superN.toFixed(1)}) sign(cos t) · a · ${config.superScale.toFixed(2)}`,
-        `y(t) = 50 + |sin t|^(2/${config.superN.toFixed(1)}) sign(sin t) · a · ${config.superScale.toFixed(2)}`,
+        `a = ${config.superA.toFixed(1)} + ${config.superPulse.toFixed(2)}s, n = ${config.superN.toFixed(1)}`,
+        `r(θ) = a / (|cos θ|^n + |sin θ|^n)^(1/n)`,
+        `x(θ) = 50 + r cos θ · ${config.superScale.toFixed(2)}`,
+        `y(θ) = 50 + r sin θ · ${config.superScale.toFixed(2)}`,
       ].join("\n");
     },
     rotate: true,
@@ -1230,9 +1234,9 @@ const curves = [
       const n = config.superN;
       const cosT = Math.cos(t);
       const sinT = Math.sin(t);
-      const x = Math.pow(Math.abs(cosT), 2 / n) * Math.sign(cosT) * a;
-      const y = Math.pow(Math.abs(sinT), 2 / n) * Math.sign(sinT) * a;
-      return { x: 50 + x * config.superScale, y: 50 + y * config.superScale };
+      const denom = Math.pow(Math.pow(Math.abs(cosT), n) + Math.pow(Math.abs(sinT), n), 1 / n);
+      const r = denom > 1e-12 ? a / denom : a;
+      return { x: 50 + r * cosT * config.superScale, y: 50 + r * sinT * config.superScale };
     },
     curveId: 26,
     paramsFromConfig(cfg) {
@@ -1326,6 +1330,69 @@ const curves = [
     curveId: 28,
     paramsFromConfig(cfg) {
       return new Float64Array([cfg.sinRoseA, cfg.sinRoseABoost, cfg.sinRoseK, cfg.sinRoseScale]);
+    },
+  },
+  {
+    name: "Artemis II TLI",
+    tag: "Free-Return Trajectory",
+    descriptionEn: "The Artemis II free-return trajectory: an asymmetric lemniscate with a large Earth-side arc and a tight lunar slingshot loop, plus 16 gravitational perturbation harmonics per point.",
+    descriptionZh: "Artemis II 自由返回轨道：非对称双纽线构成宽阔的地球弧与紧凑的月球弹弓回环，每点叠加 16 层引力微扰谐波。",
+    tliScale: 24,
+    tliAsymmetry: -0.55,
+    tliTilt: 0.15,
+    tliBreath: 2.5,
+    tliPerturb: 0.08,
+    tliHarmonics: 16,
+    controls: [
+      { key: "tliScale", labelEn: "Scale", labelZh: "轨道尺度", min: 12, max: 36, step: 0.5 },
+      { key: "tliAsymmetry", labelEn: "Asymmetry", labelZh: "非对称度", min: -0.8, max: 0, step: 0.01 },
+      { key: "tliTilt", labelEn: "Tilt", labelZh: "轨道倾角", min: -0.5, max: 0.5, step: 0.01 },
+      { key: "tliBreath", labelEn: "Breath", labelZh: "呼吸幅度", min: 0, max: 5, step: 0.1 },
+      { key: "tliPerturb", labelEn: "Perturb", labelZh: "引力微扰", min: 0, max: 0.3, step: 0.005 },
+      { key: "tliHarmonics", labelEn: "Harmonics", labelZh: "谐波数", min: 2, max: 32, step: 1 },
+    ],
+    formula(config) {
+      const n = Math.round(config.tliHarmonics);
+      return [
+        `S = ${config.tliScale.toFixed(1)} + ${config.tliBreath.toFixed(1)}s, A = ${config.tliAsymmetry.toFixed(2)}`,
+        `base_x = cos t / (1+sin²t) · (1+A cos t) · S`,
+        `base_y = sin t cos t / (1+sin²t) · (1+A cos t) · S`,
+        `+ Sigma(k=2..${n + 1}) ${config.tliPerturb.toFixed(3)}S/k² [cos,sin](kt+...)`,
+        `rotated by ${config.tliTilt.toFixed(2)} rad`,
+      ].join("\n");
+    },
+    rotate: true,
+    particleCount: 100,
+    trailSpan: 0.3,
+    durationMs: 10000,
+    rotationDurationMs: 60000,
+    pulseDurationMs: 8000,
+    strokeWidth: 3.8,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const scale = config.tliScale + detailScale * config.tliBreath;
+      const sinT = Math.sin(t);
+      const cosT = Math.cos(t);
+      const denom = 1 + sinT * sinT;
+      const asym = 1 + config.tliAsymmetry * cosT;
+      let bx = cosT / denom * asym * scale;
+      let by = sinT * cosT / denom * asym * scale;
+      const n = Math.round(config.tliHarmonics);
+      for (let k = 2; k <= n + 1; k++) {
+        const amp = config.tliPerturb * scale / (k * k);
+        bx += amp * Math.cos(k * t + k * 0.3);
+        by += amp * Math.sin(k * t + k * 0.7);
+      }
+      const cosTilt = Math.cos(config.tliTilt);
+      const sinTilt = Math.sin(config.tliTilt);
+      return {
+        x: 50 + bx * cosTilt - by * sinTilt,
+        y: 50 + bx * sinTilt + by * cosTilt,
+      };
+    },
+    curveId: 29,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.tliScale, cfg.tliAsymmetry, cfg.tliTilt, cfg.tliBreath, cfg.tliPerturb, cfg.tliHarmonics]);
     },
   },
 ];
@@ -1470,6 +1537,15 @@ function formatCurveCode(config) {
     ``,
     pointSource,
   ].join("\n");
+}
+
+function epitrochoidLoops(R, r) {
+  const ratio = (R + r) / r;
+  for (let q = 1; q <= 20; q++) {
+    const product = ratio * q;
+    if (Math.abs(product - Math.round(product)) < 0.01) return q;
+  }
+  return 10;
 }
 
 function getDetailScale(time, config, phaseOffset) {
