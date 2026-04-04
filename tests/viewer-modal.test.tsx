@@ -19,7 +19,7 @@ describe("viewer modal", () => {
     );
 
     expect(html).toContain("prose max-w-none");
-    expect(html).toContain("rounded-[0.95rem] border border-line/55 bg-panel-soft/35");
+    expect(html).toContain("rounded-[0.95rem] border border-line/65 bg-panel-soft/50");
     expect(html).toContain("not-prose");
     expect(html).toContain("tabular-nums");
     expect(html).toContain("font-mono");

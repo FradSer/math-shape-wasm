@@ -7,7 +7,7 @@ describe("home page shell", () => {
     const html = renderToStaticMarkup(<HomePage />);
 
     expect(html).toMatch(/text-balance[^"]*text-3xl[^"]*font-medium[^"]*sm:text-5xl/);
-    expect(html).toContain("rounded-[1.1rem] border border-line/75 bg-panel");
+    expect(html).toContain("rounded-[1.1rem] border border-line/80 bg-panel");
     expect(html).toContain("xl:grid-cols-3");
   });
 });
