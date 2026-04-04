@@ -989,6 +989,342 @@ const curves = [
       return new Float64Array([cfg.fourierX1, cfg.fourierX3, cfg.fourierX5, cfg.fourierY1, cfg.fourierY2, cfg.fourierY4, cfg.fourierMixBase, cfg.fourierMixPulse]);
     },
   },
+  {
+    name: "Epitrochoid Whirl",
+    tag: "Outer Spirograph",
+    descriptionEn: "A circle rolling outside another traces looping petals that reach outward, unlike the inward-coiling hypotrochoid.",
+    descriptionZh: "一个圆在另一个圆外部滚动，画出向外伸展的回环花瓣，与内旋轮线的向内卷曲形成对比。",
+    epiR: 5,
+    epir: 1.5,
+    epid: 3,
+    epiScale: 2.5,
+    epiPulse: 0.4,
+    controls: [
+      { key: "epiR", labelEn: "R", labelZh: "R", min: 2, max: 10, step: 0.1 },
+      { key: "epir", labelEn: "r", labelZh: "r", min: 0.5, max: 4, step: 0.1 },
+      { key: "epid", labelEn: "d", labelZh: "d", min: 1, max: 6, step: 0.1 },
+      { key: "epiScale", labelEn: "Scale", labelZh: "缩放", min: 1, max: 4, step: 0.05 },
+      { key: "epiPulse", labelEn: "Pulse", labelZh: "呼吸量", min: 0, max: 1.5, step: 0.05 },
+    ],
+    formula(config) {
+      return [
+        `R = ${config.epiR.toFixed(1)}, r = ${config.epir.toFixed(1)}, d = ${config.epid.toFixed(1)} + ${config.epiPulse.toFixed(2)}s`,
+        `x(t) = 50 + ((R+r) cos t - d cos((R+r)t/r)) · ${config.epiScale.toFixed(2)}`,
+        `y(t) = 50 + ((R+r) sin t - d sin((R+r)t/r)) · ${config.epiScale.toFixed(2)}`,
+      ].join("\n");
+    },
+    rotate: true,
+    particleCount: 80,
+    trailSpan: 0.38,
+    durationMs: 6400,
+    rotationDurationMs: 32000,
+    pulseDurationMs: 5200,
+    strokeWidth: 4.5,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const d = config.epid + detailScale * config.epiPulse;
+      const sum = config.epiR + config.epir;
+      const ratio = sum / config.epir;
+      const x = sum * Math.cos(t) - d * Math.cos(ratio * t);
+      const y = sum * Math.sin(t) - d * Math.sin(ratio * t);
+      return { x: 50 + x * config.epiScale, y: 50 + y * config.epiScale };
+    },
+    curveId: 21,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.epiR, cfg.epir, cfg.epid, cfg.epiScale, cfg.epiPulse]);
+    },
+  },
+  {
+    name: "Astroid Star",
+    tag: "x^(2/3) + y^(2/3)",
+    descriptionEn: "The cube of cosine and sine squeeze a circle into a four-pointed star with inward-curving sides.",
+    descriptionZh: "对余弦和正弦取立方会把圆压成一个四角内凹的星形。",
+    astroidA: 8,
+    astroidPulse: 1.5,
+    astroidScale: 3.2,
+    controls: [
+      { key: "astroidA", labelEn: "a", labelZh: "a", min: 4, max: 14, step: 0.1 },
+      { key: "astroidPulse", labelEn: "Pulse", labelZh: "呼吸量", min: 0, max: 3, step: 0.1 },
+      { key: "astroidScale", labelEn: "Scale", labelZh: "缩放", min: 1.5, max: 5, step: 0.05 },
+    ],
+    formula(config) {
+      return [
+        `a = ${config.astroidA.toFixed(1)} + ${config.astroidPulse.toFixed(1)}s`,
+        `x(t) = 50 + a cos³ t · ${config.astroidScale.toFixed(2)}`,
+        `y(t) = 50 + a sin³ t · ${config.astroidScale.toFixed(2)}`,
+      ].join("\n");
+    },
+    rotate: true,
+    particleCount: 68,
+    trailSpan: 0.35,
+    durationMs: 5000,
+    rotationDurationMs: 30000,
+    pulseDurationMs: 4600,
+    strokeWidth: 5.0,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const a = config.astroidA + detailScale * config.astroidPulse;
+      const x = a * Math.cos(t) ** 3;
+      const y = a * Math.sin(t) ** 3;
+      return { x: 50 + x * config.astroidScale, y: 50 + y * config.astroidScale };
+    },
+    curveId: 22,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.astroidA, cfg.astroidPulse, cfg.astroidScale]);
+    },
+  },
+  {
+    name: "Deltoid Blade",
+    tag: "3-Cusp Hypocycloid",
+    descriptionEn: "Three cusps create a rounded triangular shape as the inner circle traces at one-third the outer radius.",
+    descriptionZh: "内圆半径为外圆的三分之一时，会画出三个尖角形成的圆润三角形。",
+    deltoidA: 5,
+    deltoidPulse: 1.0,
+    deltoidScale: 2.2,
+    controls: [
+      { key: "deltoidA", labelEn: "a", labelZh: "a", min: 2, max: 8, step: 0.1 },
+      { key: "deltoidPulse", labelEn: "Pulse", labelZh: "呼吸量", min: 0, max: 2.5, step: 0.1 },
+      { key: "deltoidScale", labelEn: "Scale", labelZh: "缩放", min: 1, max: 4, step: 0.05 },
+    ],
+    formula(config) {
+      return [
+        `a = ${config.deltoidA.toFixed(1)} + ${config.deltoidPulse.toFixed(1)}s`,
+        `x(t) = 50 + (2a cos t + a cos 2t) · ${config.deltoidScale.toFixed(2)}`,
+        `y(t) = 50 + (2a sin t - a sin 2t) · ${config.deltoidScale.toFixed(2)}`,
+      ].join("\n");
+    },
+    rotate: true,
+    particleCount: 70,
+    trailSpan: 0.34,
+    durationMs: 5200,
+    rotationDurationMs: 28000,
+    pulseDurationMs: 4400,
+    strokeWidth: 5.0,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const a = config.deltoidA + detailScale * config.deltoidPulse;
+      const x = 2 * a * Math.cos(t) + a * Math.cos(2 * t);
+      const y = 2 * a * Math.sin(t) - a * Math.sin(2 * t);
+      return { x: 50 + x * config.deltoidScale, y: 50 + y * config.deltoidScale };
+    },
+    curveId: 23,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.deltoidA, cfg.deltoidPulse, cfg.deltoidScale]);
+    },
+  },
+  {
+    name: "Nephroid Pulse",
+    tag: "2-Cusp Epicycloid",
+    descriptionEn: "Two soft cusps form a kidney shape when the rolling circle has half the fixed circle's radius.",
+    descriptionZh: "当滚动圆半径为固定圆的一半时，会生成两个柔和尖点组成的肾形轮廓。",
+    nephroidA: 3.5,
+    nephroidPulse: 0.6,
+    nephroidScale: 2.4,
+    controls: [
+      { key: "nephroidA", labelEn: "a", labelZh: "a", min: 2, max: 6, step: 0.1 },
+      { key: "nephroidPulse", labelEn: "Pulse", labelZh: "呼吸量", min: 0, max: 1.5, step: 0.05 },
+      { key: "nephroidScale", labelEn: "Scale", labelZh: "缩放", min: 1.5, max: 4, step: 0.05 },
+    ],
+    formula(config) {
+      return [
+        `a = ${config.nephroidA.toFixed(1)} + ${config.nephroidPulse.toFixed(2)}s`,
+        `x(t) = 50 + (3a cos t - a cos 3t) · ${config.nephroidScale.toFixed(2)}`,
+        `y(t) = 50 + (3a sin t - a sin 3t) · ${config.nephroidScale.toFixed(2)}`,
+      ].join("\n");
+    },
+    rotate: true,
+    particleCount: 72,
+    trailSpan: 0.36,
+    durationMs: 5600,
+    rotationDurationMs: 30000,
+    pulseDurationMs: 4800,
+    strokeWidth: 4.8,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const a = config.nephroidA + detailScale * config.nephroidPulse;
+      const x = 3 * a * Math.cos(t) - a * Math.cos(3 * t);
+      const y = 3 * a * Math.sin(t) - a * Math.sin(3 * t);
+      return { x: 50 + x * config.nephroidScale, y: 50 + y * config.nephroidScale };
+    },
+    curveId: 24,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.nephroidA, cfg.nephroidPulse, cfg.nephroidScale]);
+    },
+  },
+  {
+    name: "Limacon Loop",
+    tag: "r = a + b cos θ",
+    descriptionEn: "When b exceeds a, the polar radius dips negative, folding the curve inward to create a small inner loop.",
+    descriptionZh: "当 b 超过 a 时，极径会变为负值，让曲线向内折叠出一个小内环。",
+    limaconA: 4,
+    limaconB: 7,
+    limaconPulse: 1.2,
+    limaconScale: 2.2,
+    controls: [
+      { key: "limaconA", labelEn: "a", labelZh: "a", min: 1, max: 8, step: 0.1 },
+      { key: "limaconB", labelEn: "b", labelZh: "b", min: 2, max: 12, step: 0.1 },
+      { key: "limaconPulse", labelEn: "Pulse", labelZh: "呼吸量", min: 0, max: 3, step: 0.1 },
+      { key: "limaconScale", labelEn: "Scale", labelZh: "缩放", min: 1, max: 3.5, step: 0.05 },
+    ],
+    formula(config) {
+      return [
+        `b = ${config.limaconB.toFixed(1)} + ${config.limaconPulse.toFixed(1)}s`,
+        `r(t) = ${config.limaconA.toFixed(1)} + b cos t`,
+        `x(t) = 50 + cos t · r(t) · ${config.limaconScale.toFixed(2)}`,
+        `y(t) = 50 + sin t · r(t) · ${config.limaconScale.toFixed(2)}`,
+      ].join("\n");
+    },
+    rotate: false,
+    particleCount: 74,
+    trailSpan: 0.36,
+    durationMs: 6000,
+    rotationDurationMs: 34000,
+    pulseDurationMs: 5000,
+    strokeWidth: 4.7,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const b = config.limaconB + detailScale * config.limaconPulse;
+      const r = config.limaconA + b * Math.cos(t);
+      return { x: 50 + Math.cos(t) * r * config.limaconScale, y: 50 + Math.sin(t) * r * config.limaconScale };
+    },
+    curveId: 25,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.limaconA, cfg.limaconB, cfg.limaconPulse, cfg.limaconScale]);
+    },
+  },
+  {
+    name: "Superellipse",
+    tag: "|x|^n + |y|^n = 1",
+    descriptionEn: "Raising the exponent above 2 inflates a circle into a rounded square whose corners soften with the pulse.",
+    descriptionZh: "将指数升到 2 以上会把圆膨胀成圆角方形，呼吸效果会让四角更加柔和。",
+    superA: 8,
+    superN: 4,
+    superPulse: 0.8,
+    superScale: 3.0,
+    controls: [
+      { key: "superA", labelEn: "a", labelZh: "a", min: 4, max: 14, step: 0.1 },
+      { key: "superN", labelEn: "n", labelZh: "n", min: 0.5, max: 8, step: 0.1 },
+      { key: "superPulse", labelEn: "Pulse", labelZh: "呼吸量", min: 0, max: 2, step: 0.05 },
+      { key: "superScale", labelEn: "Scale", labelZh: "缩放", min: 1.5, max: 5, step: 0.05 },
+    ],
+    formula(config) {
+      return [
+        `a = ${config.superA.toFixed(1)} + ${config.superPulse.toFixed(2)}s`,
+        `x(t) = 50 + |cos t|^(2/${config.superN.toFixed(1)}) sign(cos t) · a · ${config.superScale.toFixed(2)}`,
+        `y(t) = 50 + |sin t|^(2/${config.superN.toFixed(1)}) sign(sin t) · a · ${config.superScale.toFixed(2)}`,
+      ].join("\n");
+    },
+    rotate: true,
+    particleCount: 66,
+    trailSpan: 0.32,
+    durationMs: 5400,
+    rotationDurationMs: 32000,
+    pulseDurationMs: 4800,
+    strokeWidth: 5.0,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const a = config.superA + detailScale * config.superPulse;
+      const n = config.superN;
+      const cosT = Math.cos(t);
+      const sinT = Math.sin(t);
+      const x = Math.pow(Math.abs(cosT), 2 / n) * Math.sign(cosT) * a;
+      const y = Math.pow(Math.abs(sinT), 2 / n) * Math.sign(sinT) * a;
+      return { x: 50 + x * config.superScale, y: 50 + y * config.superScale };
+    },
+    curveId: 26,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.superA, cfg.superN, cfg.superPulse, cfg.superScale]);
+    },
+  },
+  {
+    name: "Cassini Oval",
+    tag: "Cassini Curve",
+    descriptionEn: "The product-of-distances definition creates a peanut-shaped loop that gradually rounds out as the breathing ratio shifts.",
+    descriptionZh: "基于距离之积定义的曲线会形成花生形回环，随着呼吸倍率变化轮廓逐渐变圆。",
+    cassiniA: 5,
+    cassiniB: 6,
+    cassiniPulse: 1.5,
+    cassiniScale: 3.5,
+    controls: [
+      { key: "cassiniA", labelEn: "a", labelZh: "a", min: 2, max: 10, step: 0.1 },
+      { key: "cassiniB", labelEn: "b", labelZh: "b", min: 2, max: 14, step: 0.1 },
+      { key: "cassiniPulse", labelEn: "Pulse", labelZh: "呼吸量", min: 0, max: 4, step: 0.1 },
+      { key: "cassiniScale", labelEn: "Scale", labelZh: "缩放", min: 1.5, max: 5.5, step: 0.05 },
+    ],
+    formula(config) {
+      return [
+        `a = ${config.cassiniA.toFixed(1)}, b = ${config.cassiniB.toFixed(1)} + ${config.cassiniPulse.toFixed(1)}s`,
+        "r² = a² cos 2t + sqrt(a⁴ cos² 2t + b⁴ - a⁴)",
+        `x(t) = 50 + cos t · r · ${config.cassiniScale.toFixed(2)}`,
+        `y(t) = 50 + sin t · r · ${config.cassiniScale.toFixed(2)}`,
+      ].join("\n");
+    },
+    rotate: false,
+    particleCount: 72,
+    trailSpan: 0.38,
+    durationMs: 5800,
+    rotationDurationMs: 36000,
+    pulseDurationMs: 5200,
+    strokeWidth: 4.8,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const a = config.cassiniA;
+      const b = config.cassiniB + detailScale * config.cassiniPulse;
+      const a2 = a * a;
+      const a4 = a2 * a2;
+      const b4 = b * b * b * b;
+      const cos2t = Math.cos(2 * t);
+      const r2 = a2 * cos2t + Math.sqrt(Math.max(0, a4 * cos2t * cos2t + b4 - a4));
+      const r = Math.sqrt(Math.max(0, r2));
+      return { x: 50 + Math.cos(t) * r * config.cassiniScale, y: 50 + Math.sin(t) * r * config.cassiniScale };
+    },
+    curveId: 27,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.cassiniA, cfg.cassiniB, cfg.cassiniPulse, cfg.cassiniScale]);
+    },
+  },
+  {
+    name: "Sin Rose",
+    tag: "r = a sin(kθ)",
+    descriptionEn: "Using sine instead of cosine rotates each petal by half a period, and the petal count doubles when k is even.",
+    descriptionZh: "用正弦替代余弦会把每片花瓣旋转半个周期，当 k 为偶数时花瓣数量翻倍。",
+    sinRoseA: 9,
+    sinRoseABoost: 1.5,
+    sinRoseK: 4,
+    sinRoseScale: 3.0,
+    controls: [
+      { key: "sinRoseA", labelEn: "a", labelZh: "a", min: 4, max: 14, step: 0.1 },
+      { key: "sinRoseABoost", labelEn: "a boost", labelZh: "a 呼吸量", min: 0, max: 3, step: 0.1 },
+      { key: "sinRoseK", labelEn: "k", labelZh: "k 值", min: 2, max: 10, step: 1 },
+      { key: "sinRoseScale", labelEn: "Scale", labelZh: "缩放", min: 2, max: 5, step: 0.05 },
+    ],
+    formula(config) {
+      return [
+        `a = ${config.sinRoseA.toFixed(1)} + ${config.sinRoseABoost.toFixed(1)}s`,
+        `r(t) = a sin(${Math.round(config.sinRoseK)}t)`,
+        `x(t) = 50 + cos t · r(t) · ${config.sinRoseScale.toFixed(2)}`,
+        `y(t) = 50 + sin t · r(t) · ${config.sinRoseScale.toFixed(2)}`,
+      ].join("\n");
+    },
+    rotate: true,
+    particleCount: 76,
+    trailSpan: 0.33,
+    durationMs: 5400,
+    rotationDurationMs: 28000,
+    pulseDurationMs: 4600,
+    strokeWidth: 4.5,
+    point(progress, detailScale, config) {
+      const t = progress * Math.PI * 2;
+      const a = config.sinRoseA + detailScale * config.sinRoseABoost;
+      const k = Math.round(config.sinRoseK);
+      const r = a * Math.sin(k * t);
+      return { x: 50 + Math.cos(t) * r * config.sinRoseScale, y: 50 + Math.sin(t) * r * config.sinRoseScale };
+    },
+    curveId: 28,
+    paramsFromConfig(cfg) {
+      return new Float64Array([cfg.sinRoseA, cfg.sinRoseABoost, cfg.sinRoseK, cfg.sinRoseScale]);
+    },
+  },
 ];
 
 function createCard(config) {
