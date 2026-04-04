@@ -1,0 +1,5 @@
+scopes:
+    - name: src
+      description: Rust source code located in src/.
+    - name: www
+      description: HTML, JS, and CSS files for web UI in www/.

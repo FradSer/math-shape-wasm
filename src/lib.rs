@@ -45,6 +45,14 @@ fn curve_point(curve_id: u32, params: &[f64], progress: f64, detail_scale: f64) 
         18 => heart_wave(params, progress, detail_scale),
         19 => spiral_search(params, progress, detail_scale),
         20 => fourier_flow(params, progress, detail_scale),
+        21 => epitrochoid(params, progress, detail_scale),
+        22 => astroid(params, progress, detail_scale),
+        23 => deltoid(params, progress, detail_scale),
+        24 => nephroid(params, progress, detail_scale),
+        25 => limacon(params, progress, detail_scale),
+        26 => superellipse(params, progress, detail_scale),
+        27 => cassini_oval(params, progress, detail_scale),
+        28 => sin_rose(params, progress, detail_scale),
         _ => (50.0, 50.0),
     }
 }
@@ -232,4 +240,88 @@ fn fourier_flow(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) 
         + params[4] * (2.0 * t + 0.25).sin()
         - params[5] * (4.0 * t - 0.5 * mix).cos();
     (50.0 + x, 50.0 + y)
+}
+
+// params: [epiR, epir, epid, epiScale, epiPulse]
+fn epitrochoid(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let t = progress * std::f64::consts::TAU;
+    let big_r = params[0];
+    let r = params[1];
+    let d = params[2] + detail_scale * params[4];
+    let sum = big_r + r;
+    let ratio = sum / r;
+    let x = sum * t.cos() - d * (ratio * t).cos();
+    let y = sum * t.sin() - d * (ratio * t).sin();
+    (50.0 + x * params[3], 50.0 + y * params[3])
+}
+
+// params: [astroidA, astroidPulse, astroidScale]
+fn astroid(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let t = progress * std::f64::consts::TAU;
+    let a = params[0] + detail_scale * params[1];
+    let x = a * t.cos().powi(3);
+    let y = a * t.sin().powi(3);
+    (50.0 + x * params[2], 50.0 + y * params[2])
+}
+
+// params: [deltoidA, deltoidPulse, deltoidScale]
+fn deltoid(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let t = progress * std::f64::consts::TAU;
+    let a = params[0] + detail_scale * params[1];
+    let x = 2.0 * a * t.cos() + a * (2.0 * t).cos();
+    let y = 2.0 * a * t.sin() - a * (2.0 * t).sin();
+    (50.0 + x * params[2], 50.0 + y * params[2])
+}
+
+// params: [nephroidA, nephroidPulse, nephroidScale]
+fn nephroid(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let t = progress * std::f64::consts::TAU;
+    let a = params[0] + detail_scale * params[1];
+    let x = 3.0 * a * t.cos() - a * (3.0 * t).cos();
+    let y = 3.0 * a * t.sin() - a * (3.0 * t).sin();
+    (50.0 + x * params[2], 50.0 + y * params[2])
+}
+
+// params: [limaconA, limaconB, limaconPulse, limaconScale]
+fn limacon(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let t = progress * std::f64::consts::TAU;
+    let b = params[1] + detail_scale * params[2];
+    let r = params[0] + b * t.cos();
+    (50.0 + t.cos() * r * params[3], 50.0 + t.sin() * r * params[3])
+}
+
+// params: [superA, superN, superPulse, superScale]
+fn superellipse(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let t = progress * std::f64::consts::TAU;
+    let a = params[0] + detail_scale * params[2];
+    let n = params[1];
+    let exp = 2.0 / n;
+    let cos_t = t.cos();
+    let sin_t = t.sin();
+    let x = cos_t.abs().powf(exp) * cos_t.signum() * a;
+    let y = sin_t.abs().powf(exp) * sin_t.signum() * a;
+    (50.0 + x * params[3], 50.0 + y * params[3])
+}
+
+// params: [cassiniA, cassiniB, cassiniPulse, cassiniScale]
+fn cassini_oval(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let t = progress * std::f64::consts::TAU;
+    let a = params[0];
+    let b = params[1] + detail_scale * params[2];
+    let a2 = a * a;
+    let a4 = a2 * a2;
+    let b4 = b * b * b * b;
+    let cos2t = (2.0 * t).cos();
+    let r2 = a2 * cos2t + (a4 * cos2t * cos2t + b4 - a4).max(0.0).sqrt();
+    let r = r2.max(0.0).sqrt();
+    (50.0 + t.cos() * r * params[3], 50.0 + t.sin() * r * params[3])
+}
+
+// params: [sinRoseA, sinRoseABoost, sinRoseK, sinRoseScale]
+fn sin_rose(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let t = progress * std::f64::consts::TAU;
+    let a = params[0] + detail_scale * params[1];
+    let k = params[2].round();
+    let r = a * (k * t).sin();
+    (50.0 + t.cos() * r * params[3], 50.0 + t.sin() * r * params[3])
 }
