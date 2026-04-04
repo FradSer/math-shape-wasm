@@ -19,12 +19,12 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
   const pathRef = useRef<SVGPathElement>(null);
   const particleRefs = useRef<SVGCircleElement[]>([]);
   const articleClassName = [
-    "group flex h-full flex-col rounded-[1.1rem] border border-line/75 bg-panel p-4 text-left text-ink",
-    "shadow-[0_8px_24px_rgba(23,33,52,0.03)] transition-colors duration-150 ease-out",
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/35 focus-visible:ring-offset-2 focus-visible:ring-offset-night",
+    "group flex h-full cursor-pointer flex-col rounded-[1.1rem] border border-line/80 bg-panel p-4 text-left text-ink",
+    "shadow-[0_12px_40px_rgba(0,0,0,0.35)] transition-[border-color,background-color,box-shadow] duration-150 ease-out",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/60 focus-visible:ring-offset-2 focus-visible:ring-offset-night",
     isActive
-      ? "border-ink/10 bg-panel-strong"
-      : "hover:border-line hover:bg-panel-strong",
+      ? "border-signal/35 bg-panel-strong ring-1 ring-inset ring-white/8"
+      : "hover:border-line hover:bg-panel-strong hover:shadow-[0_16px_48px_rgba(0,0,0,0.45)] active:scale-[0.99]",
   ].join(" ");
 
   useEffect(() => {

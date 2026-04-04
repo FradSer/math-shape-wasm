@@ -27,16 +27,20 @@ export default function HomePage() {
   const activePhaseRef = useRef(0);
 
   const ui = UI_TEXT[language];
+  const focusRingClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60 focus-visible:ring-offset-2 focus-visible:ring-offset-night";
   const languageButtonClass = (active: boolean) => [
-    "rounded-full px-3 py-1.5 text-[0.69rem] font-medium uppercase tracking-[0.16em] transition-colors duration-150 ease-out",
+    "cursor-pointer rounded-full px-3 py-1.5 text-[0.69rem] font-medium uppercase tracking-[0.16em] transition-colors duration-150 ease-out",
+    focusRingClass,
     active
-      ? "bg-panel text-ink"
-      : "text-mist hover:bg-panel hover:text-ink",
+      ? "bg-white/14 text-ink ring-1 ring-inset ring-white/15"
+      : "text-mist/90 hover:bg-white/8 hover:text-ink active:bg-white/12",
   ].join(" ");
   const socialLinkClass = [
-    "inline-flex items-center justify-center gap-1.5 rounded-full border border-line/70 bg-panel px-3 py-1.5",
-    "text-[0.78rem] font-medium text-mist transition-colors duration-150 ease-out",
-    "hover:border-line hover:text-ink",
+    "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line/80 bg-panel px-3 py-1.5",
+    "text-[0.78rem] font-medium text-mist transition-[color,background-color,border-color,transform] duration-150 ease-out",
+    "hover:border-line hover:bg-panel-strong hover:text-ink active:scale-[0.98]",
+    focusRingClass,
   ].join(" ");
 
   // Load WASM on client
@@ -92,7 +96,7 @@ export default function HomePage() {
         <section className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-end gap-2">
             <div
-              className="inline-flex items-center gap-1 rounded-full border border-line/70 bg-panel p-1"
+              className="inline-flex items-center gap-1 rounded-full border border-line/80 bg-panel p-1 ring-1 ring-inset ring-white/5"
               role="group"
               aria-label="Language switch"
             >
@@ -148,7 +152,11 @@ export default function HomePage() {
             <p className="flex flex-wrap items-center gap-2 text-[0.68rem] font-medium uppercase tracking-[0.24em] text-mist/80">
               <span>{ui.heroEyebrow}</span>
               <a
-                className="rounded-full border border-line/70 bg-panel px-2.5 py-1 text-[0.64rem] tracking-[0.14em] text-mist transition-colors duration-150 ease-out hover:text-ink"
+                className={[
+                  "inline-flex cursor-pointer rounded-full border border-line/80 bg-panel px-2.5 py-1 text-[0.64rem] tracking-[0.14em] text-mist",
+                  "transition-[color,background-color,border-color] duration-150 ease-out hover:border-line hover:bg-panel-strong hover:text-ink active:bg-panel-soft",
+                  focusRingClass,
+                ].join(" ")}
                 href="https://webassembly.org/"
                 target="_blank"
                 rel="noreferrer"

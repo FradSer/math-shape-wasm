@@ -77,9 +77,10 @@ export function ViewerModal({
   const backdropStateClass = isOpen ? "opacity-100" : "opacity-0";
   const viewerStateClass = isOpen ? "opacity-100" : "opacity-0";
   const pillButtonClass = [
-    "inline-flex items-center justify-center rounded-full border border-line/70 bg-panel px-3 py-1.5",
-    "text-[0.69rem] font-medium uppercase tracking-[0.14em] text-mist transition-colors duration-150 ease-out",
-    "hover:border-line hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/35",
+    "inline-flex cursor-pointer items-center justify-center rounded-full border border-line/80 bg-panel px-3 py-1.5",
+    "text-[0.69rem] font-medium uppercase tracking-[0.14em] text-mist transition-[color,background-color,border-color,transform] duration-150 ease-out",
+    "hover:border-line hover:bg-panel-strong hover:text-ink active:scale-[0.98]",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/60 focus-visible:ring-offset-2 focus-visible:ring-offset-night",
   ].join(" ");
 
   // Register viewer instance for animation loop
@@ -184,11 +185,14 @@ export function ViewerModal({
       ].join(" ")}
       aria-hidden="false"
     >
-      <div
+      <button
+        type="button"
         className={[
-          "absolute inset-0 bg-ink/10 transition-opacity duration-150 ease-out",
+          "absolute inset-0 cursor-pointer border-0 bg-black/60 transition-opacity duration-150 ease-out",
+          "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-signal/45",
           backdropStateClass,
         ].join(" ")}
+        aria-label={ui.close}
         onClick={onClose}
       />
       <section
@@ -257,7 +261,12 @@ export function ViewerModal({
                 {allControls.map((control) => (
                   <label
                     key={control.key}
-                    className="flex flex-col gap-3 rounded-[0.95rem] border border-line/55 bg-panel-soft/35 p-3.5"
+                    className={[
+                      "flex cursor-pointer flex-col gap-3 rounded-[0.95rem] border border-line/65 bg-panel-soft/50 p-3.5",
+                      "transition-[border-color,background-color,box-shadow] duration-150 ease-out",
+                      "hover:border-line hover:bg-panel-soft/70",
+                      "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-signal/60 has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-night",
+                    ].join(" ")}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span className="text-sm font-medium leading-6 text-mist/90">
@@ -268,7 +277,7 @@ export function ViewerModal({
                       </span>
                     </div>
                     <input
-                      className="w-full accent-ink"
+                      className="w-full accent-signal focus:outline-none"
                       type="range"
                       min={control.min}
                       max={control.max}
