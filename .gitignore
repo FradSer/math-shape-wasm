@@ -1,5 +1,5 @@
 /target/
-/pkg/
+/pkg/README.md
 /www/pkg/
 node_modules/
 .wrangler/

@@ -1,0 +1,15 @@
+{
+  "name": "math-shape-wasm",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "math_shape_wasm_bg.wasm",
+    "math_shape_wasm.js",
+    "math_shape_wasm.d.ts"
+  ],
+  "main": "math_shape_wasm.js",
+  "types": "math_shape_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

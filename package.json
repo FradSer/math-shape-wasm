@@ -8,6 +8,7 @@
     "build:wasm:dev": ". \"$HOME/.cargo/env\" && wasm-pack build --target web --out-dir pkg --dev",
     "dev": "react-router dev",
     "build": "pnpm run build:wasm && react-router build",
+    "build:cf": "react-router build",
     "preview": "pnpm run build && vite preview",
     "deploy": "pnpm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
