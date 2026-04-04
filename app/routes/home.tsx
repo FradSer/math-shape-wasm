@@ -126,32 +126,13 @@ export default function HomePage() {
                 中文
               </button>
             </div>
-            <a className={socialLinkClass} href="https://x.com/xin_pai88825" target="_blank" rel="noreferrer">
+            <a className={socialLinkClass} href="https://x.com/fradser" target="_blank" rel="noreferrer">
               <svg className="size-[0.95rem] shrink-0" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
                 <path d="M18.9 2H22l-6.77 7.74L23 22h-6.1l-4.77-6.24L6.67 22H3.56l7.24-8.28L1 2h6.26l4.31 5.7L18.9 2Zm-1.09 18h1.72L6.32 3.9H4.47L17.81 20Z" />
               </svg>
               X
             </a>
-            <a className={socialLinkClass} href="https://www.xiaohongshu.com/user/profile/5a2e96aab1da1465364b727b" target="_blank" rel="noreferrer">
-              <svg
-                className="size-[0.95rem] shrink-0"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M6 7.2c2.2-1.8 4.3-2.8 6.3-3.1" />
-                <path d="M11.4 5.2c.8 2 .9 4.2.1 6.3" />
-                <path d="M7.4 11.2c2.2-1.1 4.5-1.4 6.8-.9" />
-                <path d="M5.2 15.6c4.2-1.4 8.7-1 13.6 1.2" />
-                <path d="M5 18.6h14" />
-              </svg>
-              <span className="whitespace-nowrap">小红书</span>
-            </a>
-            <a className={socialLinkClass} href="https://github.com/Paidax01/math-curve-loaders" target="_blank" rel="noreferrer">
+            <a className={socialLinkClass} href="https://github.com/FradSer/math-shape-wasm" target="_blank" rel="noreferrer">
               <svg className="size-[0.95rem] shrink-0" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
                 <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.36 6.84 9.71.5.1.68-.22.68-.5 0-.24-.01-1.03-.01-1.87-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.58 2.35 1.13 2.92.86.09-.67.35-1.13.63-1.39-2.22-.26-4.55-1.14-4.55-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.33 9.33 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.95.68 1.92 0 1.39-.01 2.5-.01 2.84 0 .28.18.61.69.5A10.25 10.25 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
               </svg>
@@ -160,11 +141,14 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-3">
-            <p className="flex flex-wrap items-center gap-2 text-[0.68rem] font-medium uppercase tracking-[0.24em] text-mist/80">
-              <span>{ui.heroEyebrow}</span>
+            <p className="text-[0.68rem] font-medium uppercase tracking-[0.24em] text-mist/80">
+              {ui.heroEyebrow}
+            </p>
+            <h1 className="text-balance text-3xl font-medium tracking-[-0.03em] text-ink sm:text-5xl lg:max-w-3xl lg:text-[3.6rem] lg:leading-[1.04]">
+              {ui.heroTitle}{" "}
               <a
                 className={[
-                  "inline-flex cursor-pointer rounded-full border border-line/80 bg-panel px-2.5 py-1 text-[0.64rem] tracking-[0.14em] text-mist",
+                  "inline-flex translate-y-[-0.15em] cursor-pointer rounded-full border border-line/80 bg-panel px-2 py-0.5 text-[0.35em] font-medium uppercase tracking-[0.14em] text-mist",
                   "transition-[color,background-color,border-color] duration-150 ease-out hover:border-line hover:bg-panel-strong hover:text-ink active:bg-panel-soft",
                   focusRingClass,
                 ].join(" ")}
@@ -174,9 +158,6 @@ export default function HomePage() {
               >
                 Wasm
               </a>
-            </p>
-            <h1 className="text-balance text-3xl font-medium tracking-[-0.03em] text-ink sm:text-5xl lg:max-w-3xl lg:text-[3.6rem] lg:leading-[1.04]">
-              {ui.heroTitle}
             </h1>
           </div>
         </section>
