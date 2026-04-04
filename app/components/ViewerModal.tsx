@@ -75,6 +75,16 @@ export function ViewerModal({
   const openFrameRef = useRef(0);
 
   const ui = UI_TEXT[language];
+  const overlayStateClass = isOpen
+    ? "pointer-events-auto visible opacity-100"
+    : "pointer-events-none invisible opacity-0";
+  const backdropStateClass = isOpen ? "opacity-100" : "opacity-0";
+  const viewerStateClass = isOpen ? "opacity-100" : "opacity-0";
+  const pillButtonClass = [
+    "inline-flex items-center justify-center rounded-full border border-line/80 bg-panel-soft/35 px-3.5 py-2",
+    "text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-ink transition duration-200 ease-out",
+    "hover:border-mist/35 hover:bg-panel-soft/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/70",
+  ].join(" ");
 
   // Register viewer instance for animation loop
   useEffect(() => {
@@ -172,21 +182,44 @@ export function ViewerModal({
   return (
     <div
       ref={modalRef}
-      className={`viewer-modal${isOpen ? " is-open" : " is-entering"}`}
+      className={[
+        "fixed inset-0 z-40 grid place-items-center overflow-y-auto overscroll-contain px-4 py-5 transition-opacity duration-200 ease-out sm:px-6",
+        overlayStateClass,
+      ].join(" ")}
       aria-hidden="false"
     >
-      <div className="viewer-backdrop" onClick={onClose} />
+      <div
+        className={[
+          "absolute inset-0 bg-night/82 backdrop-blur-xl transition-opacity duration-300 ease-out",
+          backdropStateClass,
+        ].join(" ")}
+        onClick={onClose}
+      />
       <section
         ref={viewerRef}
-        className="viewer"
+        className={[
+          "relative z-10 grid w-full max-w-[1040px] origin-top-left gap-4 transition duration-[360ms]",
+          "[transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.92fr)]",
+          viewerStateClass,
+        ].join(" ")}
+        style={{
+          transform: isOpen
+            ? "translate(0, 0) scale(1)"
+            : "translate(var(--viewer-translate-x, 0px), var(--viewer-translate-y, 0px)) scale(var(--viewer-scale, 0.92))",
+        }}
         aria-live="polite"
         role="dialog"
         aria-modal="true"
         aria-labelledby="viewer-title"
       >
-        <div className="viewer-preview">
-          <div className="viewer-stage">
-            <svg className="viewer-svg" aria-hidden="true" viewBox="0 0 100 100" fill="none">
+        <div className="shell-surface min-w-0 p-5 sm:p-6">
+          <div className="stage-surface min-h-[15rem] sm:min-h-[20rem]">
+            <svg
+              className="aspect-square w-full max-w-[16rem] overflow-visible text-ink"
+              aria-hidden="true"
+              viewBox="0 0 100 100"
+              fill="none"
+            >
               <g ref={groupRef}>
                 <path
                   ref={pathRef}
@@ -206,29 +239,40 @@ export function ViewerModal({
               </g>
             </svg>
           </div>
-          <div className="viewer-copy">
-            <p className="viewer-tag">{viewerConfig.tag}</p>
-            <h2 id="viewer-title" className="viewer-title">{viewerConfig.name}</h2>
-            <p className="viewer-desc">{desc}</p>
-            <div className="viewer-controls-block">
-              <div className="viewer-section-head">
-                <p className="viewer-code-label">{ui.controls}</p>
-                <button className="viewer-reset" type="button" onClick={handleReset}>
+          <div className="mt-5">
+            <div className="prose prose-invert max-w-none prose-headings:mb-0 prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:my-0 prose-p:max-w-[58ch] prose-p:text-base prose-p:leading-7 prose-p:text-mist/82 prose-p:text-pretty">
+              <p className="!mb-3 !text-[0.72rem] !font-semibold !uppercase !tracking-[0.28em] !text-mist/72">
+                {viewerConfig.tag}
+              </p>
+              <h2 id="viewer-title" className="!m-0 !text-[clamp(1.9rem,3.5vw,2.9rem)]">
+                {viewerConfig.name}
+              </h2>
+              <p className="!mt-3">{desc}</p>
+            </div>
+
+            <div className="not-prose mt-8 flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.28em] text-mist/70">{ui.controls}</p>
+                <button className={pillButtonClass} type="button" onClick={handleReset}>
                   {ui.reset}
                 </button>
               </div>
-              <div className="viewer-controls">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {allControls.map((control) => (
-                  <label key={control.key} className="viewer-control">
-                    <div className="viewer-control-head">
-                      <span className="viewer-control-label">
+                  <label
+                    key={control.key}
+                    className="flex flex-col gap-3 rounded-[1.05rem] border border-line/60 bg-panel-soft/30 p-3.5"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-sm font-medium leading-6 text-mist">
                         {language === "zh" ? control.labelZh : control.labelEn}
                       </span>
-                      <span className="viewer-control-value">
+                      <span className="font-mono text-[0.78rem] tabular-nums tracking-[0.08em] text-ink">
                         {formatControlValue(control.key, viewerConfig[control.key] as number)}
                       </span>
                     </div>
                     <input
+                      className="w-full accent-ink"
                       type="range"
                       min={control.min}
                       max={control.max}
@@ -248,22 +292,28 @@ export function ViewerModal({
           </div>
         </div>
 
-        <aside className="viewer-code-panel">
-          <div className="viewer-code-head">
-            <p className="viewer-code-label">{ui.code}</p>
-            <div className="viewer-actions">
-              <button className="viewer-close" type="button" onClick={handleCopy}>
+        <aside className="shell-surface min-w-0 overflow-auto p-4 sm:p-5">
+          <div className="not-prose mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.28em] text-mist/70">{ui.code}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button className={pillButtonClass} type="button" onClick={handleCopy}>
                 {copyLabel ?? ui.copy}
               </button>
-              <button className="viewer-close" type="button" onClick={onClose}>
+              <button className={pillButtonClass} type="button" onClick={onClose}>
                 {ui.close}
               </button>
             </div>
           </div>
-          <pre className="viewer-code"><code>{formatCurveCode(viewerConfig)}</code></pre>
-          <div className="viewer-formula-block viewer-formula-panel">
-            <p className="viewer-code-label">{ui.formula}</p>
-            <pre className="viewer-formula">{formatFormula(viewerConfig)}</pre>
+
+          <pre className="not-prose code-surface max-h-[calc(100vh-16rem)] overflow-auto p-4 sm:p-5">
+            <code className="font-mono text-[0.82rem] leading-7 text-ink">{formatCurveCode(viewerConfig)}</code>
+          </pre>
+
+          <div className="not-prose mt-4 flex flex-col gap-2">
+            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.28em] text-mist/70">{ui.formula}</p>
+            <pre className="code-surface whitespace-pre-wrap p-4 font-mono text-[0.82rem] leading-7 text-ink">
+              {formatFormula(viewerConfig)}
+            </pre>
           </div>
         </aside>
       </section>

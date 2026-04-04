@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { CurveConfig } from "~/data/curves";
 import type { Language } from "~/data/i18n";
+import { UI_TEXT } from "~/data/i18n";
 
 export interface CardInstance {
   config: CurveConfig;
@@ -25,6 +26,14 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
   const groupRef = useRef<SVGGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const particleRefs = useRef<SVGCircleElement[]>([]);
+  const articleClassName = [
+    "group flex h-full flex-col rounded-[1.45rem] border border-line/80 bg-panel/88 p-4 text-left text-ink",
+    "shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_24px_60px_rgba(3,4,11,0.42)] backdrop-blur-sm transition duration-200 ease-out",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night",
+    isActive
+      ? "-translate-y-0.5 border-ink/20 bg-panel-strong/95"
+      : "hover:-translate-y-0.5 hover:border-mist/30 hover:bg-panel-strong/90",
+  ].join(" ");
 
   useEffect(() => {
     const instance: CardInstance = {
@@ -55,10 +64,11 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
   return (
     <article
       ref={articleRef}
-      className={`curve-card${isActive ? " is-active" : ""}`}
+      className={articleClassName}
       tabIndex={0}
       role="button"
       aria-pressed={isActive}
+      aria-label={`${UI_TEXT[language].ariaOpen} ${curve.name}`}
       onClick={() => onSelect(articleRef.current!.getBoundingClientRect())}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -67,8 +77,13 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
         }
       }}
     >
-      <div className="curve-frame">
-        <svg className="curve-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <div className="stage-surface min-h-[11rem] sm:min-h-[11.5rem]">
+        <svg
+          className="size-[7.875rem] overflow-visible text-ink/95 transition duration-500 ease-out group-hover:scale-[1.03]"
+          viewBox="0 0 100 100"
+          fill="none"
+          aria-hidden="true"
+        >
           <g ref={groupRef}>
             <path
               ref={pathRef}
@@ -88,11 +103,13 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
           </g>
         </svg>
       </div>
-      <div className="curve-meta">
-        <h2 className="curve-title">{curve.name}</h2>
-        <span className="curve-tag">{curve.tag}</span>
+      <div className="mt-4 flex items-start justify-between gap-3">
+        <h2 className="text-lg font-semibold leading-snug tracking-[-0.02em] text-ink">{curve.name}</h2>
+        <span className="shrink-0 pt-1 text-[0.68rem] font-medium uppercase tracking-[0.22em] text-mist/75">
+          {curve.tag}
+        </span>
       </div>
-      <p className="curve-desc">{desc}</p>
+      <p className="mt-2 max-w-[32ch] text-pretty text-[0.98rem] leading-7 text-mist/82">{desc}</p>
     </article>
   );
 }

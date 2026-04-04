@@ -50,14 +50,21 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main style={{ padding: "2rem" }}>
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre style={{ overflow: "auto" }}>
-          <code>{stack}</code>
-        </pre>
-      )}
+    <main className="min-h-screen px-4 py-10 sm:px-6">
+      <div className="shell-surface mx-auto max-w-3xl p-6 sm:p-8">
+        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.3em] text-mist/70">
+          Runtime boundary
+        </p>
+        <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+          {message}
+        </h1>
+        <p className="mt-4 max-w-[58ch] text-pretty text-base leading-7 text-mist/82">{details}</p>
+        {stack && (
+          <pre className="code-surface mt-6 max-h-[50vh] overflow-auto p-4 sm:p-5">
+            <code className="font-mono text-[0.82rem] leading-7 text-ink">{stack}</code>
+          </pre>
+        )}
+      </div>
     </main>
   );
 }
