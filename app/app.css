@@ -42,10 +42,6 @@
       #000;
   }
 
-  body.modal-open {
-    overflow: hidden;
-  }
-
   a,
   button,
   input,

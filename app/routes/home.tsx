@@ -17,7 +17,6 @@ import type {
 export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   const [activeCurveIndex, setActiveCurveIndex] = useState<number | null>(null);
-  const [cardRect, setCardRect] = useState<DOMRect | null>(null);
   const [wasmReady, setWasmReady] = useState(false);
 
   const wasmRef = useRef<WasmModule | null>(null);
@@ -77,18 +76,30 @@ export default function HomePage() {
     return () => cancelAnimationFrame(frame);
   }, [wasmReady]);
 
-  const openViewer = useCallback((curveIndex: number, rect: DOMRect) => {
+  const openViewer = useCallback((curveIndex: number) => {
     const inst = cardRefs.current.get(curves[curveIndex].curveId);
     activeStartTimeRef.current = inst?.startTime ?? performance.now();
     activePhaseRef.current = inst?.phaseOffset ?? Math.random();
-    setCardRect(rect);
     setActiveCurveIndex(curveIndex);
   }, []);
 
   const closeViewer = useCallback(() => {
     setActiveCurveIndex(null);
-    setCardRect(null);
+    window.scrollTo(0, 0);
   }, []);
+
+  if (activeCurveIndex !== null) {
+    return (
+      <ViewerModal
+        curve={curves[activeCurveIndex]}
+        language={language}
+        viewerInstanceRef={viewerInstanceRef}
+        startTime={activeStartTimeRef.current}
+        phaseOffset={activePhaseRef.current}
+        onClose={closeViewer}
+      />
+    );
+  }
 
   return (
     <main className="min-h-screen px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-7">
@@ -178,23 +189,12 @@ export default function HomePage() {
               language={language}
               isActive={activeCurveIndex === index}
               cardRefs={cardRefs}
-              onSelect={(rect) => openViewer(index, rect)}
+              onSelect={() => openViewer(index)}
             />
           ))}
         </section>
       </div>
 
-      {activeCurveIndex !== null && (
-        <ViewerModal
-          curve={curves[activeCurveIndex]}
-          cardRect={cardRect}
-          language={language}
-          viewerInstanceRef={viewerInstanceRef}
-          startTime={activeStartTimeRef.current}
-          phaseOffset={activePhaseRef.current}
-          onClose={closeViewer}
-        />
-      )}
     </main>
   );
 }

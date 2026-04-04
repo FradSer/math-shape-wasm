@@ -10,7 +10,7 @@ interface CurveCardProps {
   language: Language;
   isActive: boolean;
   cardRefs: React.RefObject<Map<number, CardInstance>>;
-  onSelect: (rect: DOMRect) => void;
+  onSelect: () => void;
 }
 
 export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: CurveCardProps) {
@@ -60,11 +60,11 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
       role="button"
       aria-pressed={isActive}
       aria-label={`${UI_TEXT[language].ariaOpen} ${curve.name}`}
-      onClick={() => onSelect(articleRef.current!.getBoundingClientRect())}
+      onClick={() => onSelect()}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onSelect(articleRef.current!.getBoundingClientRect());
+          onSelect();
         }
       }}
     >
