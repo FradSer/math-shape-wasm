@@ -1,3 +1,4 @@
+use std::fmt::Write;
 use wasm_bindgen::prelude::*;
 
 fn normalize_progress(p: f64) -> f64 {
@@ -58,20 +59,23 @@ fn curve_point(curve_id: u32, params: &[f64], progress: f64, detail_scale: f64) 
 }
 
 #[wasm_bindgen]
-pub fn build_path_points(
+pub fn build_path_string(
     curve_id: u32,
     params: &[f64],
     detail_scale: f64,
     steps: u32,
-) -> Vec<f64> {
-    let mut out = Vec::with_capacity((steps + 1) as usize * 2);
+) -> String {
+    let mut s = String::with_capacity((steps as usize + 1) * 20);
     for i in 0..=steps {
         let progress = i as f64 / steps as f64;
         let (x, y) = curve_point(curve_id, params, progress, detail_scale);
-        out.push(x);
-        out.push(y);
+        if i == 0 {
+            let _ = write!(s, "M {:.2} {:.2}", x, y);
+        } else {
+            let _ = write!(s, " L {:.2} {:.2}", x, y);
+        }
     }
-    out
+    s
 }
 
 #[wasm_bindgen]
