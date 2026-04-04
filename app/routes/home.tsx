@@ -28,15 +28,15 @@ export default function HomePage() {
 
   const ui = UI_TEXT[language];
   const languageButtonClass = (active: boolean) => [
-    "rounded-full px-3 py-2 text-[0.72rem] font-semibold uppercase tracking-[0.2em] transition duration-200 ease-out",
+    "rounded-full px-3 py-1.5 text-[0.69rem] font-medium uppercase tracking-[0.16em] transition-colors duration-150 ease-out",
     active
-      ? "bg-panel-strong text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-      : "text-mist/75 hover:bg-panel-soft/45 hover:text-ink",
+      ? "bg-panel text-ink"
+      : "text-mist hover:bg-panel hover:text-ink",
   ].join(" ");
   const socialLinkClass = [
-    "inline-flex items-center justify-center gap-2 rounded-full border border-line/75 bg-panel/72 px-3.5 py-2",
-    "text-sm font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-sm transition duration-200 ease-out",
-    "hover:-translate-y-0.5 hover:border-mist/30 hover:bg-panel-strong/80",
+    "inline-flex items-center justify-center gap-1.5 rounded-full border border-line/70 bg-panel px-3 py-1.5",
+    "text-[0.78rem] font-medium text-mist transition-colors duration-150 ease-out",
+    "hover:border-line hover:text-ink",
   ].join(" ");
 
   // Load WASM on client
@@ -87,12 +87,12 @@ export default function HomePage() {
   }, []);
 
   return (
-    <main className="min-h-screen px-4 pb-12 pt-7 sm:px-6 sm:pb-16 sm:pt-8">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 lg:gap-10">
-        <section className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
+    <main className="min-h-screen px-5 pb-10 pt-6 sm:px-8 sm:pb-14 sm:pt-7">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-7 lg:gap-9">
+        <section className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <div
-              className="inline-flex items-center gap-1 rounded-full border border-line/75 bg-panel-soft/30 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+              className="inline-flex items-center gap-1 rounded-full border border-line/70 bg-panel p-1"
               role="group"
               aria-label="Language switch"
             >
@@ -144,11 +144,11 @@ export default function HomePage() {
             </a>
           </div>
 
-          <div className="space-y-4">
-            <p className="flex flex-wrap items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.32em] text-mist/74">
+          <div className="space-y-3">
+            <p className="flex flex-wrap items-center gap-2 text-[0.68rem] font-medium uppercase tracking-[0.24em] text-mist/80">
               <span>{ui.heroEyebrow}</span>
               <a
-                className="rounded-full border border-signal/35 bg-signal/10 px-2.5 py-1 text-[0.65rem] tracking-[0.16em] text-signal transition duration-200 ease-out hover:bg-signal/18 hover:text-ink"
+                className="rounded-full border border-line/70 bg-panel px-2.5 py-1 text-[0.64rem] tracking-[0.14em] text-mist transition-colors duration-150 ease-out hover:text-ink"
                 href="https://webassembly.org/"
                 target="_blank"
                 rel="noreferrer"
@@ -156,13 +156,13 @@ export default function HomePage() {
                 Wasm
               </a>
             </p>
-            <h1 className="text-balance text-4xl font-semibold tracking-tight text-ink sm:text-6xl lg:max-w-4xl lg:text-[4.25rem] lg:leading-[1.02]">
+            <h1 className="text-balance text-3xl font-medium tracking-[-0.03em] text-ink sm:text-5xl lg:max-w-3xl lg:text-[3.6rem] lg:leading-[1.04]">
               {ui.heroTitle}
             </h1>
           </div>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={ui.galleryLabel}>
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label={ui.galleryLabel}>
           {curves.map((curve, index) => (
             <CurveCard
               key={curve.curveId}

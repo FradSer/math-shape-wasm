@@ -19,12 +19,12 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
   const pathRef = useRef<SVGPathElement>(null);
   const particleRefs = useRef<SVGCircleElement[]>([]);
   const articleClassName = [
-    "group flex h-full flex-col rounded-[1.45rem] border border-line/80 bg-panel/88 p-4 text-left text-ink",
-    "shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_24px_60px_rgba(3,4,11,0.42)] backdrop-blur-sm transition duration-200 ease-out",
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night",
+    "group flex h-full flex-col rounded-[1.1rem] border border-line/75 bg-panel p-4 text-left text-ink",
+    "shadow-[0_8px_24px_rgba(23,33,52,0.03)] transition-colors duration-150 ease-out",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/35 focus-visible:ring-offset-2 focus-visible:ring-offset-night",
     isActive
-      ? "-translate-y-0.5 border-ink/20 bg-panel-strong/95"
-      : "hover:-translate-y-0.5 hover:border-mist/30 hover:bg-panel-strong/90",
+      ? "border-ink/10 bg-panel-strong"
+      : "hover:border-line hover:bg-panel-strong",
   ].join(" ");
 
   useEffect(() => {
@@ -68,9 +68,9 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
         }
       }}
     >
-      <div className="stage-surface min-h-[11rem] sm:min-h-[11.5rem]">
+      <div className="stage-surface min-h-[10.5rem] sm:min-h-[11rem]">
         <svg
-          className="size-[7.875rem] overflow-visible text-ink/95 transition duration-500 ease-out group-hover:scale-[1.03]"
+          className="size-[7.35rem] overflow-visible text-ink/88 transition-colors duration-150 ease-out"
           viewBox="0 0 100 100"
           fill="none"
           aria-hidden="true"
@@ -95,12 +95,12 @@ export function CurveCard({ curve, language, isActive, cardRefs, onSelect }: Cur
         </svg>
       </div>
       <div className="mt-4 flex items-start justify-between gap-3">
-        <h2 className="text-lg font-semibold leading-snug tracking-[-0.02em] text-ink">{curve.name}</h2>
-        <span className="shrink-0 pt-1 text-[0.68rem] font-medium uppercase tracking-[0.22em] text-mist/75">
+        <h2 className="text-[1.02rem] font-medium leading-snug tracking-[-0.02em] text-ink">{curve.name}</h2>
+        <span className="shrink-0 pt-0.5 text-[0.66rem] font-medium uppercase tracking-[0.16em] text-mist/80">
           {curve.tag}
         </span>
       </div>
-      <p className="mt-2 max-w-[32ch] text-pretty text-[0.98rem] leading-7 text-mist/82">{desc}</p>
+      <p className="mt-2 max-w-[34ch] text-pretty text-[0.94rem] leading-6 text-mist/90">{desc}</p>
     </article>
   );
 }
