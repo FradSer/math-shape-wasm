@@ -54,6 +54,7 @@ fn curve_point(curve_id: u32, params: &[f64], progress: f64, detail_scale: f64) 
         26 => superellipse(params, progress, detail_scale),
         27 => cassini_oval(params, progress, detail_scale),
         28 => sin_rose(params, progress, detail_scale),
+        29 => artemis_trajectory(params, progress, detail_scale),
         _ => (50.0, 50.0),
     }
 }
@@ -246,12 +247,26 @@ fn fourier_flow(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) 
     (50.0 + x, 50.0 + y)
 }
 
+// Find how many revolutions of t the epitrochoid needs to close.
+// The curve closes when (R+r)/r * q is an integer.
+fn epitrochoid_loops(big_r: f64, r: f64) -> u32 {
+    let ratio = (big_r + r) / r;
+    for q in 1..=20u32 {
+        let product = ratio * q as f64;
+        if (product - product.round()).abs() < 0.01 {
+            return q;
+        }
+    }
+    10
+}
+
 // params: [epiR, epir, epid, epiScale, epiPulse]
 fn epitrochoid(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
-    let t = progress * std::f64::consts::TAU;
     let big_r = params[0];
     let r = params[1];
     let d = params[2] + detail_scale * params[4];
+    let loops = epitrochoid_loops(big_r, r);
+    let t = progress * std::f64::consts::TAU * loops as f64;
     let sum = big_r + r;
     let ratio = sum / r;
     let x = sum * t.cos() - d * (ratio * t).cos();
@@ -295,16 +310,17 @@ fn limacon(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
 }
 
 // params: [superA, superN, superPulse, superScale]
+// Polar form: r(θ) = a / (|cos θ|^n + |sin θ|^n)^(1/n), then x = r cos θ, y = r sin θ
+// Avoids sign-flip discontinuities of the signed-power parametrization
 fn superellipse(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
-    let t = progress * std::f64::consts::TAU;
+    let theta = progress * std::f64::consts::TAU;
     let a = params[0] + detail_scale * params[2];
     let n = params[1];
-    let exp = 2.0 / n;
-    let cos_t = t.cos();
-    let sin_t = t.sin();
-    let x = cos_t.abs().powf(exp) * cos_t.signum() * a;
-    let y = sin_t.abs().powf(exp) * sin_t.signum() * a;
-    (50.0 + x * params[3], 50.0 + y * params[3])
+    let cos_t = theta.cos();
+    let sin_t = theta.sin();
+    let denom = (cos_t.abs().powf(n) + sin_t.abs().powf(n)).powf(1.0 / n);
+    let r = if denom > 1e-12 { a / denom } else { a };
+    (50.0 + r * cos_t * params[3], 50.0 + r * sin_t * params[3])
 }
 
 // params: [cassiniA, cassiniB, cassiniPulse, cassiniScale]
@@ -328,4 +344,42 @@ fn sin_rose(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
     let k = params[2].round();
     let r = a * (k * t).sin();
     (50.0 + t.cos() * r * params[3], 50.0 + t.sin() * r * params[3])
+}
+
+// params: [scale, asymmetry, tilt, breath, perturb, harmonics]
+// Artemis II free-return trajectory: asymmetric lemniscate base +
+// N gravitational perturbation harmonics computed per point.
+fn artemis_trajectory(params: &[f64], progress: f64, detail_scale: f64) -> (f64, f64) {
+    let scale = params[0] + detail_scale * params[3];
+    let asymmetry = params[1];
+    let tilt = params[2];
+    let perturb = params[4];
+    let harmonics = (params[5].round() as u32).max(1);
+
+    let t = progress * std::f64::consts::TAU;
+
+    // Asymmetric Bernoulli lemniscate: large Earth-side arc, tight lunar loop
+    let sin_t = t.sin();
+    let cos_t = t.cos();
+    let denom = 1.0 + sin_t * sin_t;
+    let asym = 1.0 + asymmetry * cos_t;
+
+    let mut bx = cos_t / denom * asym * scale;
+    let mut by = sin_t * cos_t / denom * asym * scale;
+
+    // Gravitational perturbation harmonics (simulate multi-body effects)
+    for k in 2..=(harmonics + 1) {
+        let kf = k as f64;
+        let amp = perturb * scale / (kf * kf);
+        bx += amp * (kf * t + kf * 0.3).cos();
+        by += amp * (kf * t + kf * 0.7).sin();
+    }
+
+    // Apply trajectory tilt
+    let cos_tilt = tilt.cos();
+    let sin_tilt = tilt.sin();
+    let x = bx * cos_tilt - by * sin_tilt;
+    let y = bx * sin_tilt + by * cos_tilt;
+
+    (50.0 + x, 50.0 + y)
 }
