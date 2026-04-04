@@ -99,6 +99,10 @@ math-shape-wasm/
 - **运行时**：Cloudflare Workers（边缘部署）
 - **构建**：Vite + wrangler
 
+## 原始项目
+
+本项目是原始项目 [math-curve-loaders](https://github.com/Paidax01/math-curve-loaders) 的 WebAssembly 分支。
+
 ## 许可证
 
 MIT

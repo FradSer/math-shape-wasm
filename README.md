@@ -99,6 +99,10 @@ Each curve supports these interactive parameters:
 - **Runtime**: Cloudflare Workers (edge deployment)
 - **Build**: Vite + wrangler
 
+## Original
+
+This project is a WebAssembly-powered fork of the original [math-curve-loaders](https://github.com/Paidax01/math-curve-loaders).
+
 ## License
 
 MIT
